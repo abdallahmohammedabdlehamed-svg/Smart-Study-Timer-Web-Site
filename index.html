@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Study Timer</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+</head>
+<body>
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="logo">
+        <span class="logo-icon"><i class="fa-solid fa-brain"></i></span>
+        <span class="logo-text">StudyFlow</span>
+      </div>
+      <button class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle sidebar">
+        <i class="fa-solid fa-bars"></i>
+      </button>
+    </div>
+
+    <nav class="sidebar-nav">
+      <button class="nav-item active" data-view="timer">
+        <i class="fa-solid fa-clock"></i>
+        <span>Timer</span>
+      </button>
+      <button class="nav-item" data-view="subjects">
+        <i class="fa-solid fa-book-open"></i>
+        <span>Subjects</span>
+      </button>
+      <button class="nav-item" data-view="tasks">
+        <i class="fa-solid fa-list-check"></i>
+        <span>Tasks</span>
+      </button>
+      <button class="nav-item" data-view="stats">
+        <i class="fa-solid fa-chart-bar"></i>
+        <span>Statistics</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
+        <span class="theme-icon"><i class="fa-solid fa-moon"></i></span>
+        <span class="theme-label">Dark Mode</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main-content" id="mainContent">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Open menu">
+        <i class="fa-solid fa-bars"></i>
+      </button>
+      <div class="topbar-title" id="viewTitle">Pomodoro Timer</div>
+      <div class="topbar-actions">
+        <button class="btn-icon theme-toggle-mobile" id="themeToggleMobile" aria-label="Toggle theme">
+          <i class="fa-solid fa-moon"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- ===== TIMER VIEW ===== -->
+    <section class="view active" id="view-timer">
+      <div class="timer-layout">
+        <div class="timer-main-card card">
+          <div class="timer-mode-tabs">
+            <button class="mode-tab active" data-mode="study">Study</button>
+            <button class="mode-tab" data-mode="short">Short Break</button>
+            <button class="mode-tab" data-mode="long">Long Break</button>
+          </div>
+
+          <div class="timer-face">
+            <svg class="progress-ring" viewBox="0 0 220 220">
+              <circle class="ring-bg" cx="110" cy="110" r="96" />
+              <circle class="ring-fg" id="progressRing" cx="110" cy="110" r="96"
+                stroke-dasharray="603.19" stroke-dashoffset="0" />
+            </svg>
+            <div class="timer-display">
+              <div class="timer-digits" id="timerDisplay">25:00</div>
+              <div class="timer-label" id="timerLabel">Focus Time</div>
+            </div>
+          </div>
+
+          <div class="timer-controls">
+            <button class="btn-ctrl" id="resetBtn" aria-label="Reset">
+              <i class="fa-solid fa-rotate-left"></i>
+            </button>
+            <button class="btn-ctrl btn-start" id="startBtn" aria-label="Start">
+              <i class="fa-solid fa-play" id="startIcon"></i>
+            </button>
+            <button class="btn-ctrl" id="skipBtn" aria-label="Skip">
+              <i class="fa-solid fa-forward-step"></i>
+            </button>
+          </div>
+
+          <div class="session-counter">
+            <span>Session</span>
+            <div class="dots" id="sessionDots">
+              <span class="dot active"></span>
+              <span class="dot"></span>
+              <span class="dot"></span>
+              <span class="dot"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="timer-sidebar-cards">
+          <div class="card active-subject-card">
+            <div class="card-header">
+              <h3><i class="fa-solid fa-bullseye"></i> Active Subject</h3>
+            </div>
+            <select class="subject-select" id="activeSubjectSelect">
+              <option value="">— Select a subject —</option>
+            </select>
+          </div>
+
+          <div class="card today-card">
+            <div class="card-header">
+              <h3><i class="fa-solid fa-fire-flame-curved"></i> Today</h3>
+            </div>
+            <div class="today-stats">
+              <div class="today-stat">
+                <span class="today-val" id="todaySessions">0</span>
+                <span class="today-key">Sessions</span>
+              </div>
+              <div class="today-stat">
+                <span class="today-val" id="todayMinutes">0m</span>
+                <span class="today-key">Focused</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card quick-tasks-card">
+            <div class="card-header">
+              <h3><i class="fa-solid fa-bolt"></i> Upcoming Tasks</h3>
+            </div>
+            <ul class="quick-tasks-list" id="quickTasksList">
+              <li class="empty-state-small">No tasks yet</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== SUBJECTS VIEW ===== -->
+    <section class="view" id="view-subjects">
+      <div class="view-header">
+        <h2>My Subjects</h2>
+        <button class="btn-primary" id="addSubjectBtn">
+          <i class="fa-solid fa-plus"></i> Add Subject
+        </button>
+      </div>
+
+      <div class="subjects-grid" id="subjectsGrid">
+        <div class="empty-state" id="subjectsEmpty">
+          <i class="fa-solid fa-book-open"></i>
+          <p>No subjects yet. Add one to get started!</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== TASKS VIEW ===== -->
+    <section class="view" id="view-tasks">
+      <div class="view-header">
+        <h2>Task Manager</h2>
+        <button class="btn-primary" id="addTaskBtn">
+          <i class="fa-solid fa-plus"></i> Add Task
+        </button>
+      </div>
+
+      <div class="task-filter-bar">
+        <select id="taskSubjectFilter" class="filter-select">
+          <option value="">All Subjects</option>
+        </select>
+        <div class="filter-tabs">
+          <button class="filter-tab active" data-filter="all">All</button>
+          <button class="filter-tab" data-filter="pending">Pending</button>
+          <button class="filter-tab" data-filter="done">Done</button>
+        </div>
+      </div>
+
+      <div class="tasks-list" id="tasksList">
+        <div class="empty-state" id="tasksEmpty">
+          <i class="fa-solid fa-list-check"></i>
+          <p>No tasks yet. Add one to start organizing!</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== STATS VIEW ===== -->
+    <section class="view" id="view-stats">
+      <div class="view-header">
+        <h2>Statistics</h2>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card card">
+          <div class="stat-icon amber"><i class="fa-solid fa-hourglass-half"></i></div>
+          <div class="stat-info">
+            <div class="stat-value" id="statTotalTime">0h 0m</div>
+            <div class="stat-label">Total Study Time</div>
+          </div>
+        </div>
+        <div class="stat-card card">
+          <div class="stat-icon teal"><i class="fa-solid fa-circle-check"></i></div>
+          <div class="stat-info">
+            <div class="stat-value" id="statSessions">0</div>
+            <div class="stat-label">Sessions Completed</div>
+          </div>
+        </div>
+        <div class="stat-card card">
+          <div class="stat-icon rose"><i class="fa-solid fa-trophy"></i></div>
+          <div class="stat-info">
+            <div class="stat-value" id="statTopSubject">—</div>
+            <div class="stat-label">Most Studied</div>
+          </div>
+        </div>
+        <div class="stat-card card">
+          <div class="stat-icon indigo"><i class="fa-solid fa-tasks"></i></div>
+          <div class="stat-info">
+            <div class="stat-value" id="statTasksDone">0</div>
+            <div class="stat-label">Tasks Completed</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="chart-section card">
+        <div class="card-header">
+          <h3><i class="fa-solid fa-chart-bar"></i> Study Time by Subject</h3>
+        </div>
+        <div class="bar-chart" id="barChart">
+          <div class="empty-state" id="chartEmpty">
+            <i class="fa-solid fa-chart-bar"></i>
+            <p>Complete study sessions to see your progress</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="weekly-section card">
+        <div class="card-header">
+          <h3><i class="fa-solid fa-calendar-week"></i> This Week</h3>
+        </div>
+        <div class="weekly-bars" id="weeklyBars"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===== MODALS ===== -->
+  <div class="modal-overlay" id="modalOverlay">
+    <!-- Subject Modal -->
+    <div class="modal" id="subjectModal">
+      <div class="modal-header">
+        <h3 id="subjectModalTitle">Add Subject</h3>
+        <button class="modal-close" data-modal="subjectModal"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body">
+        <label class="form-label">Subject Name</label>
+        <input type="text" class="form-input" id="subjectNameInput" placeholder="e.g. Mathematics" maxlength="40" />
+        <label class="form-label">Color</label>
+        <div class="color-picker" id="colorPicker">
+          <button class="color-swatch active" data-color="#F59E0B" style="background:#F59E0B"></button>
+          <button class="color-swatch" data-color="#10B981" style="background:#10B981"></button>
+          <button class="color-swatch" data-color="#3B82F6" style="background:#3B82F6"></button>
+          <button class="color-swatch" data-color="#EF4444" style="background:#EF4444"></button>
+          <button class="color-swatch" data-color="#8B5CF6" style="background:#8B5CF6"></button>
+          <button class="color-swatch" data-color="#EC4899" style="background:#EC4899"></button>
+          <button class="color-swatch" data-color="#06B6D4" style="background:#06B6D4"></button>
+          <button class="color-swatch" data-color="#F97316" style="background:#F97316"></button>
+        </div>
+        <label class="form-label">Icon</label>
+        <div class="icon-picker" id="iconPicker">
+          <button class="icon-swatch active" data-icon="fa-solid fa-book"><i class="fa-solid fa-book"></i></button>
+          <button class="icon-swatch" data-icon="fa-solid fa-flask"><i class="fa-solid fa-flask"></i></button>
+          <button class="icon-swatch" data-icon="fa-solid fa-calculator"><i class="fa-solid fa-calculator"></i></button>
+          <button class="icon-swatch" data-icon="fa-solid fa-globe"><i class="fa-solid fa-globe"></i></button>
+          <button class="icon-swatch" data-icon="fa-solid fa-music"><i class="fa-solid fa-music"></i></button>
+          <button class="icon-swatch" data-icon="fa-solid fa-palette"><i class="fa-solid fa-palette"></i></button>
+          <button class="icon-swatch" data-icon="fa-solid fa-laptop-code"><i class="fa-solid fa-laptop-code"></i></button>
+          <button class="icon-swatch" data-icon="fa-solid fa-dumbbell"><i class="fa-solid fa-dumbbell"></i></button>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" data-modal="subjectModal">Cancel</button>
+        <button class="btn-primary" id="saveSubjectBtn">Save Subject</button>
+      </div>
+    </div>
+
+    <!-- Task Modal -->
+    <div class="modal" id="taskModal">
+      <div class="modal-header">
+        <h3 id="taskModalTitle">Add Task</h3>
+        <button class="modal-close" data-modal="taskModal"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body">
+        <label class="form-label">Task Title</label>
+        <input type="text" class="form-input" id="taskTitleInput" placeholder="e.g. Read Chapter 5" maxlength="80" />
+        <label class="form-label">Subject</label>
+        <select class="form-input" id="taskSubjectInput">
+          <option value="">No subject</option>
+        </select>
+        <label class="form-label">Priority</label>
+        <div class="priority-selector" id="prioritySelector">
+          <button class="priority-btn" data-priority="low">Low</button>
+          <button class="priority-btn active" data-priority="medium">Medium</button>
+          <button class="priority-btn" data-priority="high">High</button>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" data-modal="taskModal">Cancel</button>
+        <button class="btn-primary" id="saveTaskBtn">Save Task</button>
+      </div>
+    </div>
+
+    <!-- Delete Confirm Modal -->
+    <div class="modal" id="deleteModal">
+      <div class="modal-header">
+        <h3>Confirm Delete</h3>
+        <button class="modal-close" data-modal="deleteModal"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body">
+        <p id="deleteMessage">Are you sure you want to delete this item?</p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" data-modal="deleteModal">Cancel</button>
+        <button class="btn-danger" id="confirmDeleteBtn">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
